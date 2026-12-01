@@ -198,6 +198,9 @@ def check_teaching():
     hrefs = [a["href"] for a in s.select("a[href]")]
     for url in ["https://capitaria.com/", "https://www.mamy-opticians.com/"]:
         assert url in hrefs, f"missing link {url}"
+    # Business Analytics is taught in the MBA only, even though the CV groups it with an EMBA course.
+    ba = [c for c in s.select(".course") if squash(c.h3.get_text()) == "Business Analytics"][0]
+    assert squash(ba.select_one(".meta").get_text()) == "MBA core · 200+ students", "Business Analytics is MBA-only"
     for bad in ["B6601", "B5601", "B8609", "B8709", "SJDM"]:
         assert bad not in t, f"contains {bad}"
 
@@ -216,6 +219,9 @@ def check_research():
     s, t = soup(page), text(page)
     labels = [squash(h.get_text()).lower() for h in s.select("h2.label")]
     assert labels == ["publications", "working paper", "work in progress"], f"sections {labels}"
+    # Published subtitle is "Five systematic distortions", not the CV's "Five Key Distortions".
+    for p in ["research.html", "index.html"]:
+        assert "funhouse mirrors: Five systematic distortions" in text(p), f"{p}: digital twins subtitle"
     for needle in ["R2M Index 1.0", "Digital twins are funhouse mirrors",
                    "The Impact of Auction Houses on Art Valuation",
                    "Luxury Education Foundation Award", "Mixture of LLMs for Market Research"]:
